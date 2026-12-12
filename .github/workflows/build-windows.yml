@@ -39,13 +39,19 @@ jobs:
                 repository: bkaradzic/bimg
                 path: bimg
 
-          - name: Remove MSVC-only preprocessor option for ClangCL
+          - name: Prepare BX for ClangCL
             shell: pwsh
             run: |
                 # Clang already uses a conforming preprocessor; this MSVC option fails under /WX.
                 $path = "bx/scripts/toolchain.lua"
                 $content = Get-Content -LiteralPath $path -Raw
                 $content = $content -replace '(?m)^[ \t]*"/Zc:preprocessor",[^\r\n]*(\r?\n|$)', ''
+                [System.IO.File]::WriteAllText($path, $content, [System.Text.UTF8Encoding]::new($false))
+
+                # Only BX_RESOLVE_TOOL uses this constant, and ClangCL builds use DbgHelp.
+                $path = "bx/src/debug.cpp"
+                $content = Get-Content -LiteralPath $path -Raw
+                $content = $content -creplace '(?m)^([ \t]*)(static constexpr uint32_t kResolveNoModule\b)', '$1[[maybe_unused]] $2'
                 [System.IO.File]::WriteAllText($path, $content, [System.Text.UTF8Encoding]::new($false))
 
           - name: Get MSBuild

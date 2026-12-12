@@ -71,7 +71,8 @@ jobs:
           - name: Build Linux arm64
             shell: bash
             run: |
-                sudo update-alternatives --install /usr/bin/strip strip /usr/bin/aarch64-linux-gnu-strip 100
+                # BX invokes objcopy and strip by name after linking shaderc.
+                export PATH="/usr/aarch64-linux-gnu/bin:$PATH"
                 cd bgfx
                 ../bx/tools/bin/linux/genie --with-tools --gcc=linux-arm-gcc --platform=ARM64 gmake
                 cd .build/projects/gmake-linux-arm-gcc
