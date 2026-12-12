@@ -75,6 +75,15 @@ jobs:
           - name: Build Windows x64 Release
             shell: pwsh
             run: |
+                # Dither.cpp includes Windows.h before ProcessRGB.cpp uses std::min and std::max.
+                $path = "bimg/3rdparty/etcpak/etcpak-amalgamated.cpp"
+                if (Test-Path -LiteralPath $path) {
+                    $content = Get-Content -LiteralPath $path -Raw
+                    if ($content -notmatch '(?m)^\s*#\s*define\s+NOMINMAX\b') {
+                        Set-Content -LiteralPath $path -NoNewline -Value "#ifndef NOMINMAX`n#define NOMINMAX`n#endif`n$content"
+                    }
+                }
+
                 cd bgfx
                 ..\bx\tools\bin\windows\genie.exe --with-tools --platform=x64 vs2022
                 msbuild ".build/projects/vs2022/bgfx.sln" /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=ClangCL /p:UseLldLink=true
